@@ -191,7 +191,22 @@ npm run test:debug
 npm run test:coverage
 ```
 
-Coverage reports are generated using `monocart-reporter` and output to the `coverage/` directory.
+Coverage reports are generated using `monocart-reporter` and output to the `coverage/` directory
+(`coverage/index.html` for the browsable report).
+
+The script builds the app and runs the tests against `next start`, not the dev server, because only the
+production source maps lead back to the files in `src/`. Coverage is collected from both sides:
+
+- **Browser**: Chromium's V8 coverage for every test (`e2e/fixtures.ts`).
+- **Server**: API routes, middleware and server code, read from the Next.js process through its
+  inspector on port 9229 at the end of the run (`e2e/global-teardown.ts`).
+
+Only our own files in `src/` are reported (no Next.js internals, libraries or webpack runtime), and files
+no test touches are listed at 0%. Pages are prerendered at build time, so server-only code that runs only
+during the build (e.g. `layout.tsx`, `i18n/index.tsx`) shows as not executed.
+
+`test:coverage` sets `COVERAGE=true` with POSIX syntax; on Windows run `npm run build` and then
+`$env:COVERAGE='true'; npx playwright test` in PowerShell.
 
 ### CI/CD
 

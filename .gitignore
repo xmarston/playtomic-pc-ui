@@ -8,6 +8,7 @@
 
 # testing
 /coverage
+/.v8-coverage
 /playwright-report/
 /test-results/
 

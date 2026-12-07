@@ -10,7 +10,9 @@ permissions:
 
 jobs:
   lint-and-test:
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: that became 26.04, where Playwright 1.57 cannot
+    # install Chromium. Move on once Playwright is upgraded.
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout code

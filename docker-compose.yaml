@@ -4,8 +4,12 @@ services:
       context: .
       dockerfile: Dockerfile
     command: npm run start
+    # On the Pi, nginx reaches the app over my_shared_network (ppc-ui:3000).
+    # The host port is only for bin/deploy.sh's cleanup call to
+    # localhost:3000, so it is bound to loopback, not to the home network.
+    # (Comments stay indented: deploy.sh strips "# " from column 0.)
     ports:
-      - 3000:3000
+      - 127.0.0.1:3000:3000
     env_file:
       - .env
     restart: unless-stopped
@@ -20,8 +24,10 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-analytics}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB:-analytics}
+    # The app reaches the database as postgres:5432 inside Docker; the host
+    # port is for psql on the Pi itself, never the home network.
     ports:
-      - 5432:5432
+      - 127.0.0.1:5432:5432
     volumes:
       - postgres_data:/var/lib/postgresql/data
     restart: unless-stopped

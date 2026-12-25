@@ -31,6 +31,11 @@ const hasSourceMap = (url: string) => {
   return fs.existsSync(path.join(__dirname, '.next', `${chunk}.map`))
 }
 
+// The *_client-reference-manifest.js files are data Next.js generates. They have no source map,
+// so sourceFilter never sees them and they would be listed as files of ours.
+export const isServerBundle = (url: string) =>
+  url.includes('/.next/server/') && !url.endsWith('_client-reference-manifest.js')
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -47,7 +52,7 @@ export default defineConfig({
             // Browser chunks served by Next, plus the compiled server bundles
             entryFilter: (entry: { url: string }) =>
               (entry.url.includes('localhost:3000/_next/static/') && hasSourceMap(entry.url)) ||
-              entry.url.includes('/.next/server/'),
+              isServerBundle(entry.url),
             // Keep only our own code once the source maps are unpacked. Webpack's virtual
             // modules (icon.png routes, CSS, "lazy ... namespace object") are not code we wrote.
             sourceFilter: (sourcePath: string) => /^src\/.+\.tsx?$/.test(sourcePath),

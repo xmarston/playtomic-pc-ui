@@ -6,7 +6,7 @@ test.describe('Home Page', () => {
   })
 
   test('should render the title', async ({ page }) => {
-    await expect(page.getByText('Padel Match Odds')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Padel Match Odds' })).toBeVisible()
   })
 
   test('should display Couple 1 section with header', async ({ page }) => {
@@ -266,8 +266,8 @@ test.describe('Home Page', () => {
     await expect(extractButton).toBeEnabled()
     await extractButton.click()
 
-    // Verify error message is shown
-    await expect(page.getByText('Failed to extract levels from image')).toBeVisible()
+    // Verify error message is shown (the dev server's error overlay repeats the text)
+    await expect(page.locator('.text-red-500', { hasText: 'Failed to extract levels from image' })).toBeVisible()
   })
 
   test('should show info popover with example image when clicking info icon', async ({ page }) => {
@@ -299,7 +299,7 @@ test.describe('Home Page', () => {
     await expect(popoverDescription).toBeVisible({ timeout: 10000 })
 
     // Click outside the popover (on the page title)
-    await page.getByText('Padel Match Odds').click({ force: true })
+    await page.getByRole('heading', { name: 'Padel Match Odds' }).click({ force: true })
 
     // Verify popover is closed
     await expect(popoverDescription).not.toBeVisible()

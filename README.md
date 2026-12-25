@@ -4,7 +4,7 @@ A Next.js web application for Playtomic with multi-language support.
 
 ## Tech Stack
 
-- **Framework**: Next.js 14 (App Router)
+- **Framework**: Next.js 16 (App Router) with React 19
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS
 - **Database**: PostgreSQL 16 with Prisma 7 ORM
@@ -91,6 +91,15 @@ Open [http://localhost:3000](http://localhost:3000) to view the application.
 ```bash
 npm run build
 npm start
+```
+
+`dev` and `build` pass `--webpack` because `next.config.mjs` customises webpack: the coverage report relies on
+its source maps. Without the flag, Next.js 16 uses Turbopack and the build fails.
+
+### Lint
+
+```bash
+npm run lint
 ```
 
 ## Docker

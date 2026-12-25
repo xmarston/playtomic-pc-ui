@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url'
 import type { FullConfig } from '@playwright/test'
 import { addCoverageReport } from 'monocart-reporter'
 import { CDPClient } from 'monocart-coverage-reports'
-import { SERVER_INSPECTOR_PORT, SERVER_V8_COVERAGE_DIR } from '../playwright.config'
+import { isServerBundle, SERVER_INSPECTOR_PORT, SERVER_V8_COVERAGE_DIR } from '../playwright.config'
 
 // Collects the Next.js server's coverage (API routes, server components, SSR)
 // and adds it to the same report as the browser coverage.
@@ -21,7 +21,7 @@ export default async function globalTeardown(config: FullConfig) {
   for (const filename of fs.readdirSync(coverageDir)) {
     const json = JSON.parse(fs.readFileSync(path.join(coverageDir, filename), 'utf8'))
     const coverageList = (json.result as { url: string; source?: string }[]).filter(
-      (entry) => entry.url.startsWith('file:') && entry.url.includes('/.next/server/'),
+      (entry) => entry.url.startsWith('file:') && isServerBundle(entry.url),
     )
     for (const entry of coverageList) {
       entry.source = fs.readFileSync(fileURLToPath(entry.url), 'utf8')

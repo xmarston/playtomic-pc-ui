@@ -35,6 +35,8 @@ export function useTranslation<
     // Handle language change asynchronously
     useEffect(() => {
         if (lng && i18n.resolvedLanguage !== lng) {
+            // Hide the page until i18next (an external system) has loaded the new language
+            // eslint-disable-next-line react-hooks/set-state-in-effect
             setIsReady(false)
             i18n.changeLanguage(lng).then(() => {
                 setIsReady(true)

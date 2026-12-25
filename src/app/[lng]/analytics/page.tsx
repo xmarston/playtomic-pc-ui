@@ -138,6 +138,8 @@ export default function AnalyticsDashboard() {
     const stored = sessionStorage.getItem('analytics_credentials')
     if (stored) {
       try {
+        // sessionStorage doesn't exist while prerendering, so it can only be read after hydration
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setCredentials(JSON.parse(stored))
       } catch {
         sessionStorage.removeItem('analytics_credentials')
@@ -203,6 +205,8 @@ export default function AnalyticsDashboard() {
 
   useEffect(() => {
     if (!credentials || checkingAuth) return
+    // Fetching is the point of this effect; the state it sets first is the loading flag
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchData()
   }, [credentials, checkingAuth, fetchData])
 

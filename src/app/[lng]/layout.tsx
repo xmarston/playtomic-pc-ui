@@ -14,11 +14,10 @@ export async function generateStaticParams() {
   return languages.map((lng) => ({ lng }))
 }
 
-export async function generateMetadata({ params: { lng } }: {
-  params: {
-    lng: string;
-  };
+export async function generateMetadata({ params }: {
+  params: Promise<{ lng: string }>;
 }) {
+  let { lng } = await params
   if (languages.indexOf(lng) < 0) lng = fallbackLng
   // eslint-disable-next-line react-hooks/rules-of-hooks
   const { t } = await useTranslation(lng, 'common')
@@ -28,8 +27,9 @@ export async function generateMetadata({ params: { lng } }: {
   }
 }
 
-export default function RootLayout({
-  children, params: { lng } }: { children: React.ReactNode, params: { lng: string } }) {
+export default async function RootLayout({
+  children, params }: { children: React.ReactNode, params: Promise<{ lng: string }> }) {
+  const { lng } = await params
   return (
     <html lang={lng} dir={dir(lng)}>
       <body
